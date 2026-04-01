@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, #74b9ff, #a29bfe);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      width: 320px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #6c5ce7;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #4834d4;
+    }
+
+    .switch {
+      text-align: center;
+      margin-top: 10px;
+      cursor: pointer;
+      color: #6c5ce7;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2 id="title">Login 🔐</h2>
+
+  <input type="text" id="name" placeholder="Name (Signup only)" style="display:none;">
+  <input type="text" id="phone" placeholder="Phone">
+  <input type="password" id="password" placeholder="Password">
+
+  <button onclick="submitForm()">Login</button>
+
+  <div class="switch" onclick="toggle()">Create new account</div>
+</div>
+
+<script>
+let isLogin = true;
+
+function toggle() {
+  isLogin = !isLogin;
+
+  document.getElementById("title").innerText = isLogin ? "Login 🔐" : "Signup 📝";
+  document.querySelector("button").innerText = isLogin ? "Login" : "Signup";
+  document.getElementById("name").style.display = isLogin ? "none" : "block";
+  document.querySelector(".switch").innerText = isLogin ? "Create new account" : "Already have account?";
+}
+
+function submitForm() {
+  const name = document.getElementById("name").value;
+  const phone = document.getElementById("phone").value;
+  const password = document.getElementById("password").value;
+
+  if (!phone || !password) {
+    alert("Fill all fields");
+    return;
+  }
+
+  if (isLogin) {
+    alert("Login success (demo) ✅");
+    window.location.href = "index.html";
+  } else {
+    if (!name) {
+      alert("Enter name");
+      return;
+    }
+    alert("Signup success (demo) 🎉");
+    toggle();
+  }
+}
+</script>
+
+</body>
+</html>

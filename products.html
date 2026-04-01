@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kida Kare - Products</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+.search-box {
+    text-align: center;
+    margin: 20px;
+}
+
+.search-box input {
+    padding: 10px;
+    width: 250px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+}
+
+.qty-btn {
+    margin: 5px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+}
+
+.remove-btn {
+    background: red;
+    color: white;
+    padding: 5px;
+    border-radius: 10px;
+    border: none;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">🧸 Kida Kare</div>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">🛒 Cart (<span id="cartCount">0</span>)</a>
+    </div>
+</div>
+
+<p id="msg"></p>
+
+<!-- SEARCH -->
+<div class="search-box">
+    <input type="text" id="search" placeholder="🔍 Search product..." onkeyup="searchProduct()">
+</div>
+
+<!-- PRODUCTS -->
+<div class="products" id="productList"></div>
+
+<!-- JS -->
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+let products = [
+    {name:"T-Shirt", price:399, img:"https://via.placeholder.com/200"},
+    {name:"Jeans", price:799, img:"https://via.placeholder.com/200"},
+    {name:"Jacket", price:999, img:"https://via.placeholder.com/200"}
+];
+
+// Render Products
+function renderProducts(list){
+    let container = document.getElementById("productList");
+    container.innerHTML = "";
+
+    list.forEach(p => {
+        container.innerHTML += `
+        <div class="card">
+            <img src="${p.img}">
+            <h3>${p.name}</h3>
+            <p>₹${p.price}</p>
+            <button class="btn" onclick="addToCart('${p.name}',${p.price})">Add</button>
+        </div>
+        `;
+    });
+}
+
+// Search
+function searchProduct(){
+    let value = document.getElementById("search").value.toLowerCase();
+
+    let filtered = products.filter(p =>
+        p.name.toLowerCase().includes(value)
+    );
+
+    renderProducts(filtered);
+}
+
+// Cart Count
+function updateCartCount(){
+    document.getElementById("cartCount").innerText = cart.length;
+}
+
+// Add to Cart
+function addToCart(name, price){
+    let found = cart.find(item => item.name === name);
+
+    if(found){
+        found.qty += 1;
+    } else {
+        cart.push({name, price, qty:1});
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    updateCartCount();
+
+    document.getElementById("msg").innerText =
+        name + " added to cart ✅";
+
+    setTimeout(() => {
+        document.getElementById("msg").innerText = "";
+    }, 2000);
+}
+
+// Init
+renderProducts(products);
+updateCartCount();
+</script>
+
+</body>
+</html>

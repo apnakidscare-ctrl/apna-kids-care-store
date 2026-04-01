@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f1f2f6;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, #2ed573, #1e90ff);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: #25D366;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .total {
+      font-size: 18px;
+      font-weight: bold;
+      color: green;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">💳 Checkout</div>
+
+<div class="container">
+
+  <!-- Address -->
+  <div class="box">
+    <h3>📍 Delivery Address</h3>
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="text" id="phone" placeholder="Phone Number">
+    <textarea id="address" placeholder="Full Address (Bihariganj only)"></textarea>
+  </div>
+
+  <!-- Order Summary -->
+  <div class="box">
+    <h3>📦 Order Summary</h3>
+    <div id="items"></div>
+    <div class="total" id="total"></div>
+
+    <p>🚚 Delivery: 1 Hour (Bihariganj Only)</p>
+    <p>💰 Delivery Charge: ₹30</p>
+  </div>
+
+  <button class="btn" onclick="orderOnWhatsApp()">Order & Pay on WhatsApp 📲</button>
+
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function loadSummary() {
+  let total = 0;
+  const itemsDiv = document.getElementById("items");
+
+  itemsDiv.innerHTML = "";
+
+  cart.forEach(item => {
+    total += item.price;
+    itemsDiv.innerHTML += `<p>🛍️ ${item.name} - ₹${item.price}</p>`;
+  });
+
+  document.getElementById("total").innerText = "Subtotal: ₹" + total;
+}
+
+async function orderOnWhatsApp() {
+  const name = document.getElementById("name").value.trim();
+  const phoneInput = document.getElementById("phone").value.trim();
+  const address = document.getElementById("address").value.trim();
+
+  if (!name || !phoneInput || !address) {
+    alert("⚠️ Please fill all details");
+    return;
+  }
+
+  if (!address.toLowerCase().includes("bihariganj")) {
+    alert("🚫 Delivery only in Bihariganj area");
+    return;
+  }
+
+  if (cart.length === 0) {
+    alert("🛒 Cart is empty");
+    return;
+  }
+
+  let message = "🛍️ *Apna Kids Wallah - New Order* \n\n";
+  let total = 0;
+
+  cart.forEach((item, i) => {
+    message += `${i+1}. ${item.name} - ₹${item.price}\n`;
+    total += item.price;
+  });
+
+  let deliveryCharge = 30;
+  let finalTotal = total + deliveryCharge;
+
+  let orderId = "ORD" + Date.now();
+
+  message = `🧾 Order ID: ${orderId}\n\n` + message;
+
+  message += `\n💰 Subtotal: ₹${total}`;
+  message += `\n🚚 Delivery: ₹${deliveryCharge}`;
+  message += `\n💵 Final Total: ₹${finalTotal}`;
+
+  message += `\n\n👤 Name: ${name}`;
+  message += `\n📞 Phone: ${phoneInput}`;
+  message += `\n📍 Address: ${address}`;
+
+  // 🔥 BACKEND SAVE
+  try {
+    await fetch("http://localhost:5000/api/orders", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        orderId,
+        products: cart,
+        total: finalTotal,
+        name,
+        phone: phoneInput,
+        address
+      })
+    });
+  } catch (err) {
+    console.log("Backend error:", err);
+  }
+
+  // 💳 UPI PAYMENT
+  let upiId = "9717573375@upi";
+  let upiLink = `upi://pay?pa=${upiId}&pn=ApnaKidsWallah&am=${finalTotal}&cu=INR`;
+
+  message += `\n\n💳 Pay here:\n${upiLink}`;
+  message += `\n\n📸 Payment screenshot bhej dijiye`;
+
+  // 📲 WhatsApp
+  let phone = "919717573375";
+  let url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+  window.open(url, "_blank");
+
+  alert("✅ Order placed! WhatsApp opening...");
+
+  localStorage.removeItem("cart");
+}
+
+loadSummary();
+</script>
+
+</body>
+</html>

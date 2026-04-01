@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f1f2f6;
+    }
+
+    .navbar {
+      background: #2f3542;
+      color: white;
+      padding: 15px 30px;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      margin: 10px 0;
+      color: #2ed573;
+    }
+
+    .orders {
+      margin-top: 30px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .order {
+      border-bottom: 1px solid #eee;
+      padding: 10px 0;
+    }
+
+    .order p {
+      margin: 3px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">📊 Admin Dashboard</div>
+
+<div class="container">
+
+  <!-- Stats -->
+  <div class="cards">
+    <div class="card">
+      <h3>Total Orders</h3>
+      <h2 id="ordersCount">0</h2>
+    </div>
+
+    <div class="card">
+      <h3>Total Revenue</h3>
+      <h2 id="revenue">₹0</h2>
+    </div>
+
+    <div class="card">
+      <h3>Total Products</h3>
+      <h2 id="products">0</h2>
+    </div>
+  </div>
+
+  <!-- Orders List -->
+  <div class="orders">
+    <h3>📦 Recent Orders</h3>
+    <div id="orderList"></div>
+  </div>
+
+</div>
+
+<script>
+async function loadDashboard() {
+  try {
+    // 🔥 Fetch orders
+    const ordersRes = await fetch("http://localhost:5000/api/orders");
+    const orders = await ordersRes.json();
+
+    // 🔥 Fetch products
+    const productsRes = await fetch("http://localhost:5000/api/products");
+    const products = await productsRes.json();
+
+    // 📊 Stats
+    document.getElementById("ordersCount").innerText = orders.length;
+    document.getElementById("products").innerText = products.length;
+
+    let totalRevenue = orders.reduce((sum, o) => sum + (o.total || 0), 0);
+    document.getElementById("revenue").innerText = "₹" + totalRevenue;
+
+    // 📦 Orders List
+    const list = document.getElementById("orderList");
+    list.innerHTML = "";
+
+    if (orders.length === 0) {
+      list.innerHTML = "<p>No orders yet 😢</p>";
+      return;
+    }
+
+    // Latest 5 orders
+    orders.slice(-5).reverse().forEach(o => {
+      list.innerHTML += `
+        <div class="order">
+          <p><b>Order ID:</b> ${o.orderId || "N/A"}</p>
+          <p><b>Name:</b> ${o.name}</p>
+          <p><b>Phone:</b> ${o.phone}</p>
+          <p><b>Address:</b> ${o.address}</p>
+          <p><b>Total:</b> ₹${o.total}</p>
+          <hr>
+        </div>
+      `;
+    });
+
+  } catch (err) {
+    console.log("Error:", err);
+  }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f1f2f6;
+    }
+
+    .navbar {
+      background: linear-gradient(90deg, #2ed573, #1e90ff);
+      color: white;
+      padding: 15px 30px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .method {
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+
+    .method:hover {
+      background: #f1f2f6;
+    }
+
+    .selected {
+      border: 2px solid #2ed573;
+      background: #eafaf1;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: #2ed573;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    .total {
+      text-align: center;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="navbar">💳 Payment</div>
+
+<div class="container">
+
+  <h2>Select Payment Method</h2>
+
+  <div class="total" id="totalAmount"></div>
+
+  <div class="method" onclick="selectMethod('cod')" id="cod">
+    Cash on Delivery 💵
+  </div>
+
+  <div class="method" onclick="selectMethod('upi')" id="upi">
+    UPI / Google Pay 📱
+  </div>
+
+  <div class="method" onclick="selectMethod('card')" id="card">
+    Debit / Credit Card 💳
+  </div>
+
+  <button class="btn" onclick="payNow()">Pay Now 🚀</button>
+
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let selected = "";
+
+function loadTotal() {
+  let total = cart.reduce((sum, p) => sum + p.price, 0);
+  document.getElementById("totalAmount").innerText = "Total: ₹" + total;
+}
+
+function selectMethod(method) {
+  selected = method;
+
+  document.querySelectorAll(".method").forEach(el => el.classList.remove("selected"));
+  document.getElementById(method).classList.add("selected");
+}
+
+function payNow() {
+  if (!selected) {
+    alert("Please select payment method");
+    return;
+  }
+
+  alert("Payment Successful 🎉");
+
+  // Add notification
+  let notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+  notifications.push({
+    message: "💳 Payment successful! Order confirmed.",
+    time: new Date().toLocaleString()
+  });
+  localStorage.setItem("notifications", JSON.stringify(notifications));
+
+  localStorage.removeItem("cart");
+  window.location.href = "orders.html";
+}
+
+loadTotal();
+</script>
+
+</body>
+</html>
